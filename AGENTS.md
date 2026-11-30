@@ -132,9 +132,10 @@ docs/                        ARCHITECTURE, DATA-MODEL, CONTENT, RESEARCH, SETUP-
 - Auto-deploy to Firebase Hosting is **active** on push to `main` (workflow `.github/workflows/deploy.yml`), via repo
   variable `FIREBASE_PROJECT_ID` and repo secret `FIREBASE_SERVICE_ACCOUNT` (names only). Doc-only changes
   (`**.md`, `docs/**`, `.github/ISSUE_TEMPLATE/**`) are ignored. The workflow uploads Hosting only.
-- **Rules deploy pending (23 November 2026):** `firestore.rules` on `main` adds `records`; the CI service account
-  lacks Firebase Rules permission (403 on `firebaserules…:test`), so the live rules are older and the records-based
-  screens get permission-denied in production until someone runs the deploy below with an owner account.
+- **Rules deployed manually on 30 November 2026** (live ruleset == `firestore.rules` at that commit; it adds `records`).
+  The CI service account still lacks Firebase Rules permission (403 on `firebaserules…:test`), so CI never deploys
+  rules: after any change to `firestore.rules`, deploy by hand and re-fetch the live ruleset to diff it against the file.
+  Symptom of drift: `permission-denied` toast ("אין הרשאה לנתונים האלה") on a screen that uses a new collection.
 - Firestore rules/indexes still need a manual deploy when they change: `firebase deploy --project kinun-ae894 --only firestore`.
   A full manual Hosting+rules deploy is `npm run build` + `firebase deploy --project kinun-ae894`. The simplest place
   to run that is Google Cloud Shell — see docs/SETUP-FIREBASE.md. Rules changes must be deployed too, or the app and
