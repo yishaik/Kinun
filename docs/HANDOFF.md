@@ -31,12 +31,11 @@ Six bundles merged (Linear YIS-243 … YIS-248, related to YIS-237):
 5. [YIS-247](https://linear.app/yishaik/issue/YIS-247) — מדריך לבן/בת הזוג (`/partner`), תרגול נשימות (`/breathing`). [PR #9](https://github.com/yishaik/Kinun/pull/9)
 6. [YIS-248](https://linear.app/yishaik/issue/YIS-248) — יומן רגעים (`/journal`: moments, letter to the baby, babymoon; text only), week timeline + size comparison on the home week card, these docs. [PR #12](https://github.com/yishaik/Kinun/pull/12)
 
-**Blocker — Firestore rules not deployed.** `firestore.rules` on `main` includes `records`, but the deploy with the
-`FIREBASE_SERVICE_ACCOUNT` service account failed with 403 (`firebaserules.googleapis.com …:test` — caller does not have
-permission). Until an owner runs `firebase deploy --project kinun-ae894 --only firestore:rules` (or grants the service
-account `roles/firebaserules.admin` + `roles/serviceusage.serviceUsageConsumer`), kicks, birth plan, questions, names
-and journal show an error toast and an empty list on the live app (demo mode works). Do not attempt this deploy until
-that IAM grant is in place.
+**Resolved 30 November 2026 — Firestore rules deployed.** The live ruleset lacked `records`, so kicks, birth plan,
+questions, names and journal failed with `permission-denied`. An owner ran
+`firebase deploy --project kinun-ae894 --only firestore:rules`; the live ruleset was re-fetched and is identical to
+`firestore.rules`. Still open: the CI service account has no Firebase Rules permission (403), so rules must be deployed
+by hand after every change (or grant that account `roles/firebaserules.admin` + `roles/serviceusage.serviceUsageConsumer`).
 
 ## Visual upgrades and Hosting
 
