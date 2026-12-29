@@ -1,5 +1,6 @@
 /** "עוד" — hub for the reference screens and tools that don't need a bottom-tab of their own. */
 import {
+  BellRing,
   BookA,
   BookOpen,
   CalendarHeart,
@@ -49,6 +50,13 @@ export const HUB_SECTIONS: { title: string; entries: HubEntry[] }[] = [
         tone: 'leaf',
         title: 'מדריך לבן/בת הזוג',
         subtitle: 'איך לעזור — לפני, בזמן ואחרי',
+      },
+      {
+        to: '/notify',
+        icon: BellRing,
+        tone: 'robin',
+        title: 'למי להודיע',
+        subtitle: 'מי מעדכנים כשהלידה מתחילה, ומי אחרי',
       },
     ],
   },

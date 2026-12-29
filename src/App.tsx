@@ -18,6 +18,7 @@ import { BirthPlanPage } from './pages/BirthPlanPage';
 import { BirthPlanPrintPage } from './pages/BirthPlanPrintPage';
 import { QuestionsPage } from './pages/QuestionsPage';
 import { NamesPage } from './pages/NamesPage';
+import { NotifyPage } from './pages/NotifyPage';
 import { PartnerGuidePage } from './pages/PartnerGuidePage';
 import { BreathingPage } from './pages/BreathingPage';
 import { JournalPage } from './pages/JournalPage';
@@ -65,6 +66,7 @@ function Gate() {
           <Route path="/birth-plan/print" element={<BirthPlanPrintPage />} />
           <Route path="/questions" element={<QuestionsPage />} />
           <Route path="/names" element={<NamesPage />} />
+          <Route path="/notify" element={<NotifyPage />} />
           <Route path="/partner" element={<PartnerGuidePage />} />
           <Route path="/breathing" element={<BreathingPage />} />
           <Route path="/journal" element={<JournalPage />} />

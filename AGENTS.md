@@ -118,7 +118,11 @@ docs/                        ARCHITECTURE, DATA-MODEL, CONTENT, RESEARCH, SETUP-
 ## Features and data (since November 2026)
 
 - Hub `/more` ("עוד"): מידע (`/stages`, `/glossary`, `/warnings`, `/partner`), כלים (`/kicks`, `/birth-plan`,
-  `/birth-plan/print`, `/breathing`, `/questions`, `/names`), לפני הלידה (`/journal`, `/week`, `/links`).
+  `/birth-plan/print`, `/breathing`, `/questions`, `/names`), לפני הלידה (`/week`, `/warnings`, `/partner`, `/notify`).
+- "למי להודיע" (`/notify`, also linked from labor mode): who to update when labor starts / at the hospital / after
+  the birth. Contacts are `items` with kind `task` and category `notify-start` | `notify-hospital` | `notify-after`
+  (`src/lib/notify.ts`) — deliberately not a new records kind, so no Firestore rules change is needed. Task
+  lists/counts (`progress.ts`, TasksPage, LaborPage checklist) exclude them via `isNotifyItem`.
 - The couple's own content lives in `households/{id}/records` (kinds `kick`, `birthPlan`, `question`, `name`,
   `journal`) — see docs/DATA-MODEL.md. Use `useRecords(kind)` + `useActions()`; never write Firestore directly.
 - Medical/safety content only from official Israeli sources (MoH, Kupot Holim, hospitals, MDA, Kol Zchut), each item

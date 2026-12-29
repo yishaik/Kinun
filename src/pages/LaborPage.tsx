@@ -3,7 +3,7 @@
  * one big contraction button (shared live between both phones), call/navigate shortcuts,
  * the "when to go" guidance, and the short labor checklist.
  */
-import { Baby, Car, Navigation, Phone, Siren, Trash2, X } from 'lucide-react';
+import { Baby, BellRing, Car, Navigation, Phone, Siren, Trash2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { CheckCircle, Chevron, PageTitle } from '../components/ui';
@@ -19,6 +19,7 @@ import {
 } from '../lib/contractions';
 import { formatTime, hostOf, telHref } from '../lib/format';
 import { useNow } from '../lib/hooks';
+import { isNotifyItem, notifyCounts } from '../lib/notify';
 import { navigationLinks } from '../lib/platform';
 import { progressOf } from '../lib/progress';
 import type { Contraction } from '../lib/types';
@@ -65,9 +66,22 @@ export function LaborPage() {
   const nav = hospital?.address || hospital?.name ? navigationLinks(hospital.address || hospital.name) : null;
   const guidanceItem = items.find((i) => i.seedId === 'task.labor-when-to-go');
   const laborTasks = items.filter(
-    (i) => i.kind === 'task' && i.phase === 'labor' && i.seedId !== 'task.labor-when-to-go',
+    (i) => i.kind === 'task' && i.phase === 'labor' && i.seedId !== 'task.labor-when-to-go' && !isNotifyItem(i),
   );
   const bag = progressOf(items, 'bag');
+  // "למי להודיע": how many of the "right when labor starts" contacts are still un-updated
+  // (falling back to the whole list when that group is empty).
+  const notifyStart = notifyCounts(items, 'notify-start');
+  const notifyAll = notifyCounts(items);
+  const notifyShown = notifyStart.total > 0 ? notifyStart : notifyAll;
+  const notifyText =
+    notifyAll.total === 0
+      ? 'עוד אין רשימה — הוסיפו מי צריך לדעת כשהלידה מתחילה'
+      : notifyShown.remaining > 0
+        ? notifyStart.total > 0
+          ? `נשארו ${notifyShown.remaining} לעדכן מיד כשהלידה מתחילה`
+          : `נשארו ${notifyShown.remaining} לעדכן`
+        : 'כולם עודכנו';
 
   const onTimer = () => {
     if (active) void actions.endContraction(active.id);
@@ -294,6 +308,20 @@ export function LaborPage() {
           </ul>
         </section>
       )}
+
+      <Link
+        to="/notify"
+        className="press mb-4 flex min-h-11 items-center gap-3 rounded-[var(--radius-shelf)] bg-night-2 px-4 py-3"
+      >
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-leaf/20 text-leaf">
+          <BellRing className="size-5" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-body">למי להודיע</span>
+          <span className="mt-0.5 block text-subhead text-night-soft">{notifyText}</span>
+        </span>
+        <Chevron />
+      </Link>
 
       <Link
         to="/gear?tab=bag"

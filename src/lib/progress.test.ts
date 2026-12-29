@@ -55,6 +55,16 @@ describe('upcoming tasks', () => {
     const items = [item({ kind: 'bag', done: true }), item({ kind: 'bag' }), item({ kind: 'gear' })];
     expect(progressOf(items, 'bag')).toEqual({ done: 1, total: 2, ratio: 0.5 });
   });
+
+  it('keeps notify contacts out of task counts and task lists', () => {
+    const contact = item({ kind: 'task', category: 'notify-start', phase: 'labor' });
+    const datedContact = item({ kind: 'task', category: 'notify-after', phase: 'hospital', dueWeek: 20 });
+    const task = item({ kind: 'task', done: true });
+    const items = [contact, datedContact, task];
+    expect(progressOf(items, 'task')).toEqual({ done: 1, total: 1, ratio: 1 });
+    expect(upcomingTasks(items, household, { now, currentPhaseOrder: 3 })).toEqual([]);
+    expect(earlierStageTasks(items, household)).toEqual([]);
+  });
 });
 
 describe('content updates', () => {

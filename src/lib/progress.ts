@@ -1,5 +1,6 @@
 /** Progress and "what's next" selectors over the item list. Pure functions — easy to test. */
 import { PHASE_ORDER } from './labels';
+import { isNotifyItem } from './notify';
 import { dateToDayNumber, taskDue } from './pregnancy';
 import type { Household, Item, ItemKind } from './types';
 
@@ -10,7 +11,8 @@ export interface Progress {
 }
 
 export function progressOf(items: Item[], kind: ItemKind, filter?: (i: Item) => boolean): Progress {
-  const list = items.filter((i) => i.kind === kind && (!filter || filter(i)));
+  // Notify contacts are stored as tasks but aren't tasks — never count them as such.
+  const list = items.filter((i) => i.kind === kind && !isNotifyItem(i) && (!filter || filter(i)));
   const done = list.filter((i) => i.done).length;
   return { done, total: list.length, ratio: list.length ? done / list.length : 0 };
 }
@@ -36,7 +38,7 @@ export function isFromEarlierStage(item: Pick<Item, 'createdAt'>, dueDay: number
 /** Open tasks whose due date passed before they were added (see isFromEarlierStage). */
 export function earlierStageTasks(items: Item[], household: Pick<Household, 'dueDate' | 'birthDate'>): Item[] {
   return items.filter((i) => {
-    if (i.kind !== 'task' || i.done) return false;
+    if (i.kind !== 'task' || i.done || isNotifyItem(i)) return false;
     const due = taskDue(i, household);
     return due != null && !due.estimated && isFromEarlierStage(i, due.day);
   });
@@ -54,7 +56,7 @@ export function upcomingTasks(
   const today = dateToDayNumber(options.now ?? new Date());
   const horizon = options.horizonDays ?? 21;
   const phaseLimit = options.currentPhaseOrder ?? 0;
-  const open = items.filter((i) => i.kind === 'task' && !i.done);
+  const open = items.filter((i) => i.kind === 'task' && !i.done && !isNotifyItem(i));
 
   const dated: UpcomingTask[] = [];
   const undatedNow: UpcomingTask[] = [];

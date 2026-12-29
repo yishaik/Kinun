@@ -1,5 +1,6 @@
 /** "השבוע שלכם": which weekly card to show, and the couple's tasks for that week. */
 import { WEEK_SIZES, WEEKS, type WeekInfo } from '../content/weeks';
+import { isNotifyItem } from './notify';
 import type { Item } from './types';
 
 export const FIRST_WEEK = WEEKS[0].week;
@@ -18,7 +19,15 @@ export function weekInfo(week: number): WeekInfo | null {
  */
 export function weekTasks(items: Item[], week: number, limit = 4): Item[] {
   return items
-    .filter((i) => i.kind === 'task' && !i.done && i.dueWeek != null && i.dueWeek >= week && i.dueWeek <= week + 1)
+    .filter(
+      (i) =>
+        i.kind === 'task' &&
+        !i.done &&
+        !isNotifyItem(i) &&
+        i.dueWeek != null &&
+        i.dueWeek >= week &&
+        i.dueWeek <= week + 1,
+    )
     .sort((a, b) => (a.dueWeek ?? 0) - (b.dueWeek ?? 0) || a.order - b.order)
     .slice(0, limit);
 }

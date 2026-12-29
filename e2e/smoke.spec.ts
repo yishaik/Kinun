@@ -144,6 +144,33 @@ test('demo: onboarding → week → tasks → gear → labor → warnings → mo
   await expect(page.getByRole('heading', { name: /שנינו אוהבים/ })).toBeVisible();
   await snap(page, '21-names');
 
+  // Who to notify when labor starts: add a contact, tick her off, reset, delete
+  await nav(page, 'עוד').click();
+  await page.getByRole('link', { name: /למי להודיע/ }).click();
+  await expect(page.getByRole('heading', { name: 'למי להודיע', level: 1 })).toBeVisible();
+  await expect(page.getByText('עוד אין כאן אף אחד')).toBeVisible();
+  await page.getByLabel('שם', { exact: true }).fill('סבתא רחל');
+  await page.getByLabel('טלפון', { exact: true }).fill('050-1234567');
+  await page.getByLabel('מתי מעדכנים').selectOption('notify-start');
+  await page.getByLabel('הערה', { exact: true }).fill('וואטסאפ עם תמונה');
+  await page.getByRole('button', { name: 'הוספה', exact: true }).click();
+  await expect(page.getByText('סבתא רחל')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /מיד כשהלידה מתחילה · נשארו 1/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'וואטסאפ לסבתא רחל' })).toHaveAttribute(
+    'href',
+    'https://wa.me/972501234567',
+  );
+  await expect(page.getByRole('link', { name: /חיוג לסבתא רחל/ })).toHaveAttribute('href', 'tel:0501234567');
+  await snap(page, '27-notify');
+  await page.getByRole('checkbox', { name: 'סימון כעודכן/ה: סבתא רחל' }).click();
+  await expect(page.getByRole('heading', { name: /מיד כשהלידה מתחילה · כולם עודכנו/ })).toBeVisible();
+  await page.getByRole('button', { name: 'איפוס סימונים' }).click();
+  await page.getByRole('button', { name: /ללחוץ שוב לאיפוס/ }).click();
+  await expect(page.getByRole('heading', { name: /מיד כשהלידה מתחילה · נשארו 1/ })).toBeVisible();
+  await page.getByRole('button', { name: 'מחיקת סבתא רחל' }).click();
+  await page.getByRole('button', { name: 'מחיקה', exact: true }).click();
+  await expect(page.getByText('עוד אין כאן אף אחד')).toBeVisible();
+
   // Partner guide and breathing
   await nav(page, 'עוד').click();
   await page.getByRole('link', { name: /מדריך לבן\/בת הזוג/ }).click();
