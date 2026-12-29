@@ -20,6 +20,20 @@ A remote MCP server (`mcp-worker/`) lets an AI agent read, add, edit, and mark i
 - Visual upgrades already on `main`: [`a7daea6`](https://github.com/yishaik/Kinun/commit/a7daea66bd4d9ed0ea49ccbfcff557a9cfaf4c65) — reactive giraffe, category animals, bag celebration, micro-animations, peeking animals ([PR #10](https://github.com/yishaik/Kinun/pull/10), YIS-249); [`24d6584`](https://github.com/yishaik/Kinun/commit/24d6584e5f86372543f6468e12382a815feb96e8) — soft jungle night mode ([PR #11](https://github.com/yishaik/Kinun/pull/11), YIS-250).
 - Mockup 02 (week timeline / size comparison on Home) was intentionally left to the content track and is now on `main` via PR #12. No extra week-timeline data was added in the visual PRs.
 
+## Notify list (29 December 2026)
+
+"למי להודיע" (`/notify`, linked from the `/more` hub and from labor mode): who to update when labor
+starts, at the hospital, and after the birth — name, phone (call/WhatsApp), who updates them, note,
+tick off as updated, reset for a false alarm. Contacts are `items` with kind `task` and category
+`notify-start` | `notify-hospital` | `notify-after` (`src/lib/notify.ts`), **not** a new records
+kind, so there is **no Firestore rules change** and nothing to deploy by hand: it works live once
+Hosting auto-deploys after merge. The app itself works without any worker change. A worker redeploy
+is needed for two agent-side things: `list_categories` showing the three new category labels (it
+imports `src/lib/labels.ts`), and `add_item`/`update_item` accepting `phone` for task items (the
+live worker strips it, so agent-seeded contacts carry the number as a leading "טלפון: …" notes
+line — the app reads it from there via `effectivePhone` and migrates it into the phone field on
+the first in-app edit).
+
 ## Content bundles (23 November 2026)
 
 Six bundles merged (Linear YIS-243 … YIS-248, related to YIS-237):

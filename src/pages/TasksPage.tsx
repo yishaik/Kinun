@@ -7,6 +7,7 @@ import { EmptyState, Fab, FilterChips, PageTitle, Section, Segmented } from '../
 import { useHousehold, useSession } from '../data/session';
 import { useMembers, useNow } from '../lib/hooks';
 import { categoryLabel, orderedCategories, PHASE_ORDER, PHASES } from '../lib/labels';
+import { isNotifyItem } from '../lib/notify';
 import { currentPhase, taskDue } from '../lib/pregnancy';
 import type { Item } from '../lib/types';
 
@@ -24,7 +25,8 @@ export function TasksPage() {
   const [groupBy, setGroupBy] = useState<GroupBy>('category');
 
   const phase = currentPhase(household, new Date(now));
-  const tasks = useMemo(() => items.filter((i) => i.kind === 'task'), [items]);
+  // Notify contacts live on /notify only — they are stored as tasks but aren't tasks.
+  const tasks = useMemo(() => items.filter((i) => i.kind === 'task' && !isNotifyItem(i)), [items]);
 
   const uid = user?.uid;
   const { byPhase, byCategory, doneCount } = useMemo(() => {

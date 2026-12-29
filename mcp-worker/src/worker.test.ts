@@ -161,6 +161,20 @@ describe('tools', () => {
     });
   });
 
+  it('keeps a phone on task items (notify contacts) in add and update', async () => {
+    const repo = new MemoryRepo();
+    const { id } = (await tool('add_item').run(
+      { kind: 'task', title: 'סבתא', category: 'notify-start', phase: 'labor', phone: '050-1234567' },
+      ctx(repo),
+    )) as { id: string };
+    expect(repo.items.get(id)).toMatchObject({ category: 'notify-start', phone: '050-1234567' });
+    await tool('update_item').run({ id, phone: '052-7654321' }, ctx(repo));
+    expect(repo.items.get(id)).toMatchObject({ phone: '052-7654321' });
+    await tool('update_item').run({ id, phone: null }, ctx(repo));
+    expect(repo.items.get(id)).toMatchObject({ phone: null });
+    await expect(tool('update_item').run({ id, phone: 'call me' }, ctx(repo))).rejects.toThrow(/phone/);
+  });
+
   it.each([
     [{ kind: 'nope', title: 'x' }, /kind/],
     [{ kind: 'task', title: '   ' }, /title/],

@@ -49,6 +49,11 @@ export const TASK_CATEGORIES: Record<string, string> = {
   baby: 'טיפול בתינוק',
   mom: 'החלמה ורווחה',
   family: 'משפחה וחברים',
+  // "למי להודיע" contacts (src/lib/notify.ts) — task items in these categories,
+  // shown only on /notify and kept out of the task lists and counts.
+  'notify-start': 'מיד כשהלידה מתחילה',
+  'notify-hospital': 'כשהגענו לבית החולים',
+  'notify-after': 'אחרי הלידה',
 };
 
 export const GEAR_CATEGORIES: Record<string, string> = {

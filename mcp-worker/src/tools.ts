@@ -182,7 +182,10 @@ const itemFieldProps = {
   dueWeek: { type: ['number', 'null'], description: 'Task: finish by this pregnancy week (0–42)' },
   dueDaysAfterBirth: { type: ['number', 'null'], description: 'Task: finish within N days after the birth' },
   url: { type: ['string', 'null'], description: 'Link items: http(s) address' },
-  phone: { type: ['string', 'null'], description: 'Link items: dialable number such as *5400' },
+  phone: {
+    type: ['string', 'null'],
+    description: 'Dialable number such as *5400 (link items; task items keep it for "למי להודיע" notify contacts)',
+  },
   links: {
     type: 'array',
     description: 'Helpful links shown on the item',
@@ -317,7 +320,8 @@ export const TOOLS: ToolDef[] = [
         dueWeek: kind === 'task' ? (num(args, 'dueWeek', 0, 42) ?? null) : null,
         dueDaysAfterBirth: kind === 'task' ? (num(args, 'dueDaysAfterBirth', 0, 3650) ?? null) : null,
         url: kind === 'link' ? (optUrl(args) ?? null) : null,
-        phone: kind === 'link' ? (phone(args) ?? null) : null,
+        // Tasks keep a phone too: "למי להודיע" notify contacts are task items.
+        phone: kind === 'link' || kind === 'task' ? (phone(args) ?? null) : null,
         createdAt: stamp,
         createdBy: AGENT_UID,
         updatedAt: stamp,
@@ -360,6 +364,7 @@ export const TOOLS: ToolDef[] = [
       if (kind === 'task') {
         set('dueWeek', num(args, 'dueWeek', 0, 42));
         set('dueDaysAfterBirth', num(args, 'dueDaysAfterBirth', 0, 3650));
+        set('phone', phone(args));
       }
       if (kind === 'link') {
         set('url', optUrl(args));

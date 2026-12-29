@@ -59,6 +59,34 @@ Kind-specific:
 Invariant: for gear, `done === (gearStatus === 'have' || gearStatus === 'skip')`. Always write both
 (`useActions().setGearStatus` does).
 
+#### Notify contacts ("למי להודיע", `/notify`)
+
+Who to update when labor starts is stored as ordinary items — no new collection or record kind:
+
+| Field      | Value                                                                |
+| ---------- | -------------------------------------------------------------------- |
+| `kind`     | `'task'`                                                             |
+| `category` | `'notify-start'` \| `'notify-hospital'` \| `'notify-after'` (timing) |
+| `phase`    | `'labor'` (start/hospital) or `'hospital'` (after)                   |
+| `title`    | the person's name                                                    |
+| `phone`    | their number (dialable text) or `null`                               |
+| `assignee` | who updates them: `'both'` \| uid \| `null`                          |
+| `notes`    | how to update / what to say                                          |
+| `done`     | already updated                                                      |
+
+Why not a `records` kind? A new kind would need a `firestore.rules` change plus a manual owner
+rules deploy before it worked live (see the pending rules deploy in AGENTS.md). Items with a
+free-text category and the existing `phone`/`assignee`/`notes`/`done` fields are already allowed
+by the deployed rules and validated by the MCP worker, so this works as soon as Hosting deploys.
+The categories are in `TASK_CATEGORIES` (`src/lib/labels.ts`), which the MCP worker imports, so
+`list_categories` picks them up on the next worker redeploy. The worker also accepts `phone` for
+task items (for these contacts); until it is redeployed, agent-seeded contacts may carry the
+number as a leading "טלפון: …" notes line, which the app reads (`effectivePhone` in
+`src/lib/notify.ts`) and migrates into `phone` on the first in-app edit.
+Selectors keep contacts out of the real tasks: `progressOf`/`upcomingTasks`/`earlierStageTasks`
+(`src/lib/progress.ts`), `weekTasks`, TasksPage and the labor checklist all exclude
+`isNotifyItem()` (`src/lib/notify.ts`). The recent-activity feed may still show them.
+
 ### `contractions/{contractionId}`
 
 | Field       | Type                                    |
